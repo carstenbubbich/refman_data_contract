@@ -1,0 +1,259 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: ref-mietvertrag
+name: UIR Testcontract
+version: 1.5.0
+status: draft
+domain: leasing
+dataProduct: reference-data
+tags:
+  - reference-data
+  - code-list
+  - leasing
+description:
+  purpose: >-
+    Code lists for lease attributes: "Vermietung durch" (Leasing by) states
+    who carried out the leasing (internal or external leasing service, with or
+    without a broker); "Vermietungsart" (Type of leasing) classifies the lease
+    (letting from vacancy, follow-up letting, first letting of projects, before
+    acquisition, renewal with an existing tenant).
+  usage: >-
+    Use the tables as lookup / foreign-key targets for lease records carrying
+    these codes. Resolve codes to German or English labels for reporting.
+  limitations: >-
+    Values are maintained in the data; the contract only defines the format.
+    Labels exist in German (source language) and English.
+
+schema:
+  - name: ref_vermietung_durch
+    physicalName: ref_leasing_by
+    logicalType: object
+    physicalType: table
+    businessName: Vermietung durch / Leasing by
+    description: One row per allowed "Leasing by" code with its German and English meaning.
+    tags:
+      - reference-data
+    properties:
+      - name: code
+        physicalName: code
+        businessName: Ausprägung / Value
+        logicalType: integer
+        physicalType: INT
+        description: Numeric code of the leasing-by value.
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        unique: true
+        examples:
+          - 1
+          - 3
+        logicalTypeOptions:
+          minimum: 1
+        quality:
+          - name: leasing_by_code_not_null
+            type: library
+            metric: nullValues
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every row must have a code.
+          - name: leasing_by_code_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: error
+            description: Each code may appear only once.
+      - name: label_de
+        physicalName: label_de
+        businessName: Bedeutung
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in German.
+        required: true
+        unique: true
+        examples:
+          - Interne Vermietungsleistung
+        logicalTypeOptions:
+          minLength: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        quality:
+          - name: leasing_by_label_de_not_missing
+            type: library
+            metric: missingValues
+            arguments:
+              missingValues: [null, '']
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must have a German label.
+          - name: leasing_by_label_de_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: warning
+            description: Two codes should not share the same German label.
+          - name: leasing_by_label_de_trimmed
+            type: text
+            dimension: conformity
+            severity: warning
+            description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
+      - name: label_en
+        physicalName: label_en
+        businessName: Meaning
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in English.
+        required: true
+        unique: true
+        examples:
+          - Internal leasing service
+        logicalTypeOptions:
+          minLength: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        quality:
+          - name: leasing_by_label_en_not_missing
+            type: library
+            metric: missingValues
+            arguments:
+              missingValues: [null, '']
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must have an English label.
+          - name: leasing_by_label_en_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: warning
+            description: Two codes should not share the same English label.
+          - name: leasing_by_label_en_trimmed
+            type: text
+            dimension: conformity
+            severity: warning
+            description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
+    customProperties:
+      - property: folder
+        value: Mietvertrag
+  - name: ref_vermietungsart
+    physicalName: ref_leasing_type
+    logicalType: object
+    physicalType: table
+    businessName: Vermietungsart / Type of leasing
+    description: One row per allowed "Type of leasing" code with its German and English meaning.
+    tags:
+      - reference-data
+    properties:
+      - name: code
+        physicalName: code
+        businessName: Ausprägung / Value
+        logicalType: integer
+        physicalType: INT
+        description: Numeric code of the type of leasing.
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        unique: true
+        examples:
+          - 1
+          - 9
+        logicalTypeOptions:
+          minimum: 1
+        quality:
+          - name: leasing_type_code_not_null
+            type: library
+            metric: nullValues
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every row must have a code.
+          - name: leasing_type_code_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: error
+            description: Each code may appear only once.
+      - name: label_de
+        physicalName: label_de
+        businessName: Bedeutung
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in German.
+        required: true
+        unique: true
+        examples:
+          - Vermietung aus Leerstand ohne Courtage
+        logicalTypeOptions:
+          minLength: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        quality:
+          - name: leasing_type_label_de_not_missing
+            type: library
+            metric: missingValues
+            arguments:
+              missingValues: [null, '']
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must have a German label.
+          - name: leasing_type_label_de_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: warning
+            description: Two codes should not share the same German label.
+          - name: leasing_type_label_de_trimmed
+            type: text
+            dimension: conformity
+            severity: warning
+            description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
+      - name: label_en
+        physicalName: label_en
+        businessName: Meaning
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in English.
+        required: true
+        unique: true
+        examples:
+          - Letting from vacancy without commission
+        logicalTypeOptions:
+          minLength: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        quality:
+          - name: leasing_type_label_en_not_missing
+            type: library
+            metric: missingValues
+            arguments:
+              missingValues: [null, '']
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must have an English label.
+          - name: leasing_type_label_en_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: warning
+            description: Two codes should not share the same English label.
+          - name: leasing_type_label_en_trimmed
+            type: text
+            dimension: conformity
+            severity: warning
+            description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
+    customProperties:
+      - property: folder
+        value: Mietvertrag
+
+customProperties:
+  - property: sourceDocument
+    value: ReferenceData.xlsx (sheet "Refdata")
