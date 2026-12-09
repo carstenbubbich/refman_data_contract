@@ -2,7 +2,7 @@ apiVersion: v3.1.0
 kind: DataContract
 id: ref-leasing-by
 name: Reference Data – Leasing by (Vermietung durch)
-version: 1.0.0
+version: 1.3.0
 status: draft
 domain: leasing
 dataProduct: reference-data
@@ -19,11 +19,11 @@ description:
     Use as lookup / foreign-key target for every lease record that carries a
     "Leasing by" code. Resolve codes to German or English labels for reporting.
   limitations: >-
-    Closed list of 7 values. New values need a new contract version.
+    Values are maintained in the data (see referenceValues for the initial load); the contract only defines the format.
     Labels exist in German (source language) and English.
 
 schema:
-  - name: ref_leasing_by
+  - name: ref_vermietung_durch
     physicalName: ref_leasing_by
     logicalType: object
     physicalType: table
@@ -45,15 +45,23 @@ schema:
         examples:
           - 1
           - 3
+        logicalTypeOptions:
+          minimum: 1
         quality:
-          - name: leasing_by_code_valid_values
+          - name: leasing_by_code_not_null
             type: library
-            metric: invalidValues
-            arguments:
-              validValues: [1, 2, 3, 4, 5, 6, 7]
+            metric: nullValues
             mustBe: 0
-            dimension: conformity
+            dimension: completeness
             severity: error
+            description: Every row must have a code.
+          - name: leasing_by_code_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: error
+            description: Each code may appear only once.
       - name: label_de
         physicalName: label_de
         businessName: Bedeutung
@@ -64,6 +72,32 @@ schema:
         unique: true
         examples:
           - Interne Vermietungsleistung
+        logicalTypeOptions:
+          minLength: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        quality:
+          - name: leasing_by_label_de_not_missing
+            type: library
+            metric: missingValues
+            arguments:
+              missingValues: [null, '']
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must have a German label.
+          - name: leasing_by_label_de_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: warning
+            description: Two codes should not share the same German label.
+          - name: leasing_by_label_de_trimmed
+            type: text
+            dimension: conformity
+            severity: warning
+            description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
       - name: label_en
         physicalName: label_en
         businessName: Meaning
@@ -74,15 +108,35 @@ schema:
         unique: true
         examples:
           - Internal leasing service
-    quality:
-      - name: leasing_by_row_count
-        type: library
-        metric: rowCount
-        mustBe: 7
-        dimension: completeness
-        severity: error
-        description: The code list must contain exactly the 7 agreed values.
+        logicalTypeOptions:
+          minLength: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        quality:
+          - name: leasing_by_label_en_not_missing
+            type: library
+            metric: missingValues
+            arguments:
+              missingValues: [null, '']
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must have a English label.
+          - name: leasing_by_label_en_no_duplicates
+            type: library
+            metric: duplicateValues
+            mustBe: 0
+            dimension: uniqueness
+            severity: warning
+            description: Two codes should not share the same English label.
+          - name: leasing_by_label_en_trimmed
+            type: text
+            dimension: conformity
+            severity: warning
+            description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
     customProperties:
+      - property: folder
+        value: Referenzdaten/Mietvertrag
       - property: referenceValues
         description: Agreed content of the code list.
         value:
