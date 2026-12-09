@@ -1,0 +1,99 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: ref-leasing-by
+name: Reference Data – Leasing by (Vermietung durch)
+version: 1.0.0
+status: draft
+domain: leasing
+dataProduct: reference-data
+tags:
+  - reference-data
+  - code-list
+  - leasing
+description:
+  purpose: >-
+    Code list for the attribute "Vermietung durch" (Leasing by). It states who
+    carried out the leasing of a lease: internal or external leasing service,
+    with or without a broker.
+  usage: >-
+    Use as lookup / foreign-key target for every lease record that carries a
+    "Leasing by" code. Resolve codes to German or English labels for reporting.
+  limitations: >-
+    Closed list of 7 values. New values need a new contract version.
+    Labels exist in German (source language) and English.
+
+schema:
+  - name: ref_leasing_by
+    physicalName: ref_leasing_by
+    logicalType: object
+    physicalType: table
+    businessName: Vermietung durch / Leasing by
+    description: One row per allowed "Leasing by" code with its German and English meaning.
+    tags:
+      - reference-data
+    properties:
+      - name: code
+        physicalName: code
+        businessName: Ausprägung / Value
+        logicalType: integer
+        physicalType: INT
+        description: Numeric code of the leasing-by value.
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        unique: true
+        examples:
+          - 1
+          - 3
+        quality:
+          - name: leasing_by_code_valid_values
+            type: library
+            metric: invalidValues
+            arguments:
+              validValues: [1, 2, 3, 4, 5, 6, 7]
+            mustBe: 0
+            dimension: conformity
+            severity: error
+      - name: label_de
+        physicalName: label_de
+        businessName: Bedeutung
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in German.
+        required: true
+        unique: true
+        examples:
+          - Interne Vermietungsleistung
+      - name: label_en
+        physicalName: label_en
+        businessName: Meaning
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in English.
+        required: true
+        unique: true
+        examples:
+          - Internal leasing service
+    quality:
+      - name: leasing_by_row_count
+        type: library
+        metric: rowCount
+        mustBe: 7
+        dimension: completeness
+        severity: error
+        description: The code list must contain exactly the 7 agreed values.
+    customProperties:
+      - property: referenceValues
+        description: Agreed content of the code list.
+        value:
+          - { code: 1, label_de: "Interne Vermietungsleistung", label_en: "Internal leasing service" }
+          - { code: 2, label_de: "Interne Vermietungsleistung & Makler", label_en: "Internal leasing service & broker" }
+          - { code: 3, label_de: "Externe Vermietungsleistung", label_en: "External leasing service" }
+          - { code: 4, label_de: "Externe Vermietungsleistung & Makler", label_en: "External leasing service & broker" }
+          - { code: 5, label_de: "Keine Vermietungsleistung", label_en: "No leasing service" }
+          - { code: 6, label_de: "Keine Angabe", label_en: "No information" }
+          - { code: 7, label_de: "Sonstige Vermietungsleistung", label_en: "Other leasing service" }
+
+customProperties:
+  - property: sourceDocument
+    value: ReferenceData.xlsx (sheet "Refdata")

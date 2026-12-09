@@ -1,0 +1,102 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: ref-leasing-type
+name: Reference Data – Type of leasing (Vermietungsart)
+version: 1.0.0
+status: draft
+domain: leasing
+dataProduct: reference-data
+tags:
+  - reference-data
+  - code-list
+  - leasing
+description:
+  purpose: >-
+    Code list for the attribute "Vermietungsart" (Type of leasing). It
+    classifies a lease, e.g. letting from vacancy, follow-up letting, first
+    letting of projects (each with or without commission), letting before
+    acquisition, or renewal with an existing tenant.
+  usage: >-
+    Use as lookup / foreign-key target for every lease record that carries a
+    "Type of leasing" code. Resolve codes to German or English labels for reporting.
+  limitations: >-
+    Closed list of 9 values. New values need a new contract version.
+    Labels exist in German (source language) and English.
+
+schema:
+  - name: ref_leasing_type
+    physicalName: ref_leasing_type
+    logicalType: object
+    physicalType: table
+    businessName: Vermietungsart / Type of leasing
+    description: One row per allowed "Type of leasing" code with its German and English meaning.
+    tags:
+      - reference-data
+    properties:
+      - name: code
+        physicalName: code
+        businessName: Ausprägung / Value
+        logicalType: integer
+        physicalType: INT
+        description: Numeric code of the type of leasing.
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        unique: true
+        examples:
+          - 1
+          - 9
+        quality:
+          - name: leasing_type_code_valid_values
+            type: library
+            metric: invalidValues
+            arguments:
+              validValues: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+            mustBe: 0
+            dimension: conformity
+            severity: error
+      - name: label_de
+        physicalName: label_de
+        businessName: Bedeutung
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in German.
+        required: true
+        unique: true
+        examples:
+          - Vermietung aus Leerstand ohne Courtage
+      - name: label_en
+        physicalName: label_en
+        businessName: Meaning
+        logicalType: string
+        physicalType: VARCHAR(100)
+        description: Meaning of the code in English.
+        required: true
+        unique: true
+        examples:
+          - Letting from vacancy without commission
+    quality:
+      - name: leasing_type_row_count
+        type: library
+        metric: rowCount
+        mustBe: 9
+        dimension: completeness
+        severity: error
+        description: The code list must contain exactly the 9 agreed values.
+    customProperties:
+      - property: referenceValues
+        description: Agreed content of the code list.
+        value:
+          - { code: 1, label_de: "Vermietung aus Leerstand ohne Courtage", label_en: "Letting from vacancy without commission" }
+          - { code: 2, label_de: "Vermietung aus Leerstand mit Courtage", label_en: "Letting from vacancy with commission" }
+          - { code: 3, label_de: "Anschlussvermietung ohne Courtage", label_en: "Follow-up letting without commission" }
+          - { code: 4, label_de: "Anschlussvermietung mit Courtage", label_en: "Follow-up letting with commission" }
+          - { code: 5, label_de: "Erstvermietung Projekte ohne Courtage", label_en: "First letting of projects without commission" }
+          - { code: 6, label_de: "Erstvermietung Projekte mit Courtage", label_en: "First letting of projects with commission" }
+          - { code: 7, label_de: "vor Ankauf", label_en: "Before acquisition" }
+          - { code: 8, label_de: "keine Vermietungsleistung", label_en: "No leasing service" }
+          - { code: 9, label_de: "Verlängerung Bestandsmieter", label_en: "Extension (renewal) with existing tenant" }
+
+customProperties:
+  - property: sourceDocument
+    value: ReferenceData.xlsx (sheet "Refdata")
