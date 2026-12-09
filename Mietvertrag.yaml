@@ -2,7 +2,7 @@ apiVersion: v3.1.0
 kind: DataContract
 id: ref-mietvertrag
 name: Referenzdaten – Mietvertrag (Vermietung durch & Vermietungsart)
-version: 1.7.0
+version: 1.8.0
 status: draft
 domain: leasing
 dataProduct: reference-data
@@ -96,8 +96,10 @@ schema:
             metric: duplicateValues
             mustBe: 0
             dimension: uniqueness
-            severity: warning
-            description: Two codes should not share the same German label.
+            severity: error
+            description: >-
+              Each German label may appear only once, because ref_vermietungsart
+              references Vermietung durch by its German label.
           - name: leasing_by_label_de_trimmed
             type: text
             dimension: conformity
@@ -287,20 +289,24 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
-      - id: vermietung_durch_code
-        name: vermietung_durch_code
-        physicalName: vermietung_durch_code
+      - id: vermietung_durch
+        name: vermietung_durch
+        physicalName: vermietung_durch
         businessName: Vermietung durch / Leasing by
-        logicalType: integer
-        physicalType: INT
+        logicalType: string
+        physicalType: VARCHAR(100)
         description: >-
-          Optional cross-reference to ref_vermietung_durch.code. Empty when the
-          type of leasing is not tied to a specific leasing service.
+          Optional cross-reference to the German label (Bedeutung) in
+          ref_vermietung_durch.label_de. Empty when the type of leasing is not
+          tied to a specific leasing service.
         required: false
         logicalTypeOptions:
-          minimum: 1
+          maxLength: 100
+          pattern: '^\S(.*\S)?$'
+        examples:
+          - Interne Vermietungsleistung & Makler
         relationships:
-          - to: schema/ref_vermietung_durch/properties/code
+          - to: schema/ref_vermietung_durch/properties/label_de
             type: foreignKey
         quality:
           - name: leasing_type_commission_requires_broker
@@ -308,7 +314,7 @@ schema:
             dimension: consistency
             severity: error
             description: >-
-              If label_de (Bedeutung) contains "mit Courtage", vermietung_durch_code
+              If label_de (Bedeutung) contains "mit Courtage", vermietung_durch
               may only reference a Vermietung durch value with broker_involved = "Yes".
               Empty references are allowed.
     customProperties:
