@@ -1,7 +1,7 @@
 apiVersion: v3.1.0
 kind: DataContract
 id: ref-leasing-type
-name: Reference Data – Type of leasing (Vermietungsart)
+name: UIR_TestCase
 version: 1.4.0
 status: draft
 domain: leasing
@@ -24,7 +24,7 @@ description:
     Labels exist in German (source language) and English.
 
 schema:
-  - name: ref_vermietungsart
+  - name: Vermietungsart
     physicalName: ref_leasing_type
     logicalType: object
     physicalType: table
