@@ -1,8 +1,8 @@
 apiVersion: v3.1.0
 kind: DataContract
 id: ref-mietvertrag
-name: UIR Testcontract
-version: 1.5.0
+name: Referenzdaten – Mietvertrag (Vermietung durch & Vermietungsart)
+version: 1.6.0
 status: draft
 domain: leasing
 dataProduct: reference-data
@@ -136,6 +136,34 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
+      - name: broker_involved
+        physicalName: broker_involved
+        businessName: Makler beteiligt / Broker involved
+        logicalType: string
+        physicalType: VARCHAR(3)
+        description: >-
+          "Yes" if a broker (Makler) is involved in the leasing service, otherwise "No".
+          Used by ref_vermietungsart to check that commission-based leasing types
+          only reference leasing services with a broker.
+        required: true
+        logicalTypeOptions:
+          pattern: '^(Yes|No)$'
+        examples:
+          - "Yes"
+          - "No"
+        quality:
+          - name: leasing_by_broker_involved_not_null
+            type: library
+            metric: nullValues
+            mustBe: 0
+            dimension: completeness
+            severity: error
+            description: Every code must state whether a broker is involved.
+          - name: leasing_by_broker_involved_yes_no
+            type: text
+            dimension: conformity
+            severity: error
+            description: Only "Yes" or "No" is allowed.
     customProperties:
       - property: folder
         value: Mietvertrag
@@ -250,6 +278,51 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
+      - name: vermietung_durch_code
+        physicalName: vermietung_durch_code
+        businessName: Vermietung durch / Leasing by
+        logicalType: integer
+        physicalType: INT
+        description: >-
+          Optional cross-reference to ref_vermietung_durch.code. Empty when the
+          type of leasing is not tied to a specific leasing service.
+        required: false
+        logicalTypeOptions:
+          minimum: 1
+        relationships:
+          - type: foreignKey
+            to: ref_vermietung_durch.code
+        quality:
+          - name: leasing_type_vermietung_durch_exists
+            type: sql
+            description: >-
+              Every filled vermietung_durch_code must exist in ref_vermietung_durch
+              (empty values are allowed).
+            query: |-
+              SELECT COUNT(*)
+              FROM ${object} t
+              LEFT JOIN ref_leasing_by b ON b.code = t.vermietung_durch_code
+              WHERE t.vermietung_durch_code IS NOT NULL
+                AND b.code IS NULL
+            mustBe: 0
+            dimension: consistency
+            severity: error
+    quality:
+      - name: leasing_type_commission_requires_broker
+        type: sql
+        description: >-
+          If the German label (Bedeutung) contains "mit Courtage", the referenced
+          Vermietung durch value must have broker_involved = "Yes". Rows without a
+          reference are not checked.
+        query: |-
+          SELECT COUNT(*)
+          FROM ${object} t
+          JOIN ref_leasing_by b ON b.code = t.vermietung_durch_code
+          WHERE t.label_de LIKE '%mit Courtage%'
+            AND b.broker_involved <> 'Yes'
+        mustBe: 0
+        dimension: consistency
+        severity: error
     customProperties:
       - property: folder
         value: Mietvertrag
