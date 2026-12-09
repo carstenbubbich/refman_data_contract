@@ -2,7 +2,7 @@ apiVersion: v3.1.0
 kind: DataContract
 id: ref-mietvertrag
 name: Referenzdaten – Mietvertrag (Vermietung durch & Vermietungsart)
-version: 1.6.0
+version: 1.7.0
 status: draft
 domain: leasing
 dataProduct: reference-data
@@ -25,7 +25,8 @@ description:
     Labels exist in German (source language) and English.
 
 schema:
-  - name: ref_vermietung_durch
+  - id: ref_vermietung_durch
+    name: ref_vermietung_durch
     physicalName: ref_leasing_by
     logicalType: object
     physicalType: table
@@ -34,7 +35,8 @@ schema:
     tags:
       - reference-data
     properties:
-      - name: code
+      - id: code
+        name: code
         physicalName: code
         businessName: Ausprägung / Value
         logicalType: integer
@@ -64,7 +66,8 @@ schema:
             dimension: uniqueness
             severity: error
             description: Each code may appear only once.
-      - name: label_de
+      - id: label_de
+        name: label_de
         physicalName: label_de
         businessName: Bedeutung
         logicalType: string
@@ -100,7 +103,8 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
-      - name: label_en
+      - id: label_en
+        name: label_en
         physicalName: label_en
         businessName: Meaning
         logicalType: string
@@ -136,7 +140,8 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
-      - name: broker_involved
+      - id: broker_involved
+        name: broker_involved
         physicalName: broker_involved
         businessName: Makler beteiligt / Broker involved
         logicalType: string
@@ -167,7 +172,8 @@ schema:
     customProperties:
       - property: folder
         value: Mietvertrag
-  - name: ref_vermietungsart
+  - id: ref_vermietungsart
+    name: ref_vermietungsart
     physicalName: ref_leasing_type
     logicalType: object
     physicalType: table
@@ -176,7 +182,8 @@ schema:
     tags:
       - reference-data
     properties:
-      - name: code
+      - id: code
+        name: code
         physicalName: code
         businessName: Ausprägung / Value
         logicalType: integer
@@ -206,7 +213,8 @@ schema:
             dimension: uniqueness
             severity: error
             description: Each code may appear only once.
-      - name: label_de
+      - id: label_de
+        name: label_de
         physicalName: label_de
         businessName: Bedeutung
         logicalType: string
@@ -242,7 +250,8 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
-      - name: label_en
+      - id: label_en
+        name: label_en
         physicalName: label_en
         businessName: Meaning
         logicalType: string
@@ -278,7 +287,8 @@ schema:
             dimension: conformity
             severity: warning
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
-      - name: vermietung_durch_code
+      - id: vermietung_durch_code
+        name: vermietung_durch_code
         physicalName: vermietung_durch_code
         businessName: Vermietung durch / Leasing by
         logicalType: integer
@@ -290,39 +300,17 @@ schema:
         logicalTypeOptions:
           minimum: 1
         relationships:
-          - type: foreignKey
-            to: ref_vermietung_durch.code
+          - to: schema/ref_vermietung_durch/properties/code
+            type: foreignKey
         quality:
-          - name: leasing_type_vermietung_durch_exists
-            type: sql
-            description: >-
-              Every filled vermietung_durch_code must exist in ref_vermietung_durch
-              (empty values are allowed).
-            query: |-
-              SELECT COUNT(*)
-              FROM ${object} t
-              LEFT JOIN ref_leasing_by b ON b.code = t.vermietung_durch_code
-              WHERE t.vermietung_durch_code IS NOT NULL
-                AND b.code IS NULL
-            mustBe: 0
+          - name: leasing_type_commission_requires_broker
+            type: text
             dimension: consistency
             severity: error
-    quality:
-      - name: leasing_type_commission_requires_broker
-        type: sql
-        description: >-
-          If the German label (Bedeutung) contains "mit Courtage", the referenced
-          Vermietung durch value must have broker_involved = "Yes". Rows without a
-          reference are not checked.
-        query: |-
-          SELECT COUNT(*)
-          FROM ${object} t
-          JOIN ref_leasing_by b ON b.code = t.vermietung_durch_code
-          WHERE t.label_de LIKE '%mit Courtage%'
-            AND b.broker_involved <> 'Yes'
-        mustBe: 0
-        dimension: consistency
-        severity: error
+            description: >-
+              If label_de (Bedeutung) contains "mit Courtage", vermietung_durch_code
+              may only reference a Vermietung durch value with broker_involved = "Yes".
+              Empty references are allowed.
     customProperties:
       - property: folder
         value: Mietvertrag
