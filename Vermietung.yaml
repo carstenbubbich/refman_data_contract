@@ -1,8 +1,8 @@
 apiVersion: v3.1.0
 kind: DataContract
 id: ref-leasing-by
-name: Vermietung
-version: 1.3.0
+name: Reference Data – Leasing by (Vermietung durch)
+version: 1.4.0
 status: draft
 domain: leasing
 dataProduct: reference-data
@@ -19,7 +19,7 @@ description:
     Use as lookup / foreign-key target for every lease record that carries a
     "Leasing by" code. Resolve codes to German or English labels for reporting.
   limitations: >-
-    Values are maintained in the data (see referenceValues for the initial load); the contract only defines the format.
+    Values are maintained in the data; the contract only defines the format.
     Labels exist in German (source language) and English.
 
 schema:
@@ -121,7 +121,7 @@ schema:
             mustBe: 0
             dimension: completeness
             severity: error
-            description: Every code must have a English label.
+            description: Every code must have an English label.
           - name: leasing_by_label_en_no_duplicates
             type: library
             metric: duplicateValues
@@ -136,17 +136,7 @@ schema:
             description: Labels must not start or end with whitespace (incl. non-breaking spaces) and must be at most 100 characters.
     customProperties:
       - property: folder
-        value: Referenzdaten/Mietvertrag
-      - property: referenceValues
-        description: Agreed content of the code list.
-        value:
-          - { code: 1, label_de: "Interne Vermietungsleistung", label_en: "Internal leasing service" }
-          - { code: 2, label_de: "Interne Vermietungsleistung & Makler", label_en: "Internal leasing service & broker" }
-          - { code: 3, label_de: "Externe Vermietungsleistung", label_en: "External leasing service" }
-          - { code: 4, label_de: "Externe Vermietungsleistung & Makler", label_en: "External leasing service & broker" }
-          - { code: 5, label_de: "Keine Vermietungsleistung", label_en: "No leasing service" }
-          - { code: 6, label_de: "Keine Angabe", label_en: "No information" }
-          - { code: 7, label_de: "Sonstige Vermietungsleistung", label_en: "Other leasing service" }
+        value: Mietvertrag
 
 customProperties:
   - property: sourceDocument
