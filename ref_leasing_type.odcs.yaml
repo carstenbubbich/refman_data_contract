@@ -1,7 +1,7 @@
 apiVersion: v3.1.0
 kind: DataContract
 id: ref-leasing-type
-name: Reference Data – Type of leasing (Vermietungsart)
+name: Vermietungsart
 version: 1.0.0
 status: draft
 domain: leasing
